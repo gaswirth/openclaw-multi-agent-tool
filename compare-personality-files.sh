@@ -32,7 +32,7 @@ print_push_cmd() {
 
 usage() {
   cat <<EOF
-compare-personality.sh [options] [base_dir]
+compare-personality-files.sh [options] [base_dir]
 
 Compares core personality files across OpenClaw workspaces.
 

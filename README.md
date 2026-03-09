@@ -1,25 +1,15 @@
-# compare-personalities.sh
+# compare-personality-files.sh
 
-Compare core OpenClaw personality files (SOUL/USER/IDENTITY/TOOLS/MEMORY/AGENTS) across all local agent workspaces.
+Compare the **contents** of OpenClaw personality files across all local agent workspaces.
 
-This script is useful when you maintain multiple OpenClaw agents (sub-agents) and want to quickly verify which workspaces share identical personality files, which differ, and which files are symlinks.
+This is a fast way to verify that your main workspace and sub-agent workspaces are consistent (or intentionally different) without manually opening files.
 
-## What it does
+## What it does (high level)
 
 - Scans OpenClaw workspaces under `~/.openclaw/`:
   - `~/.openclaw/workspace` (main agent)
   - `~/.openclaw/workspace-*` (sub-agent workspaces)
-- Prints a fixed-width table:
-  - Rows are the core personality files:
-    - `IDENTITY.md`, `TOOLS.md`, `MEMORY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`
-  - Columns are the workspaces
-  - Each cell is the **last 8 chars of md5** of that file (or `MISSING`)
-  - If the file is a **symlink**, the hash is prefixed with `[s]`
-  - Hashes that appear in multiple places are **color-grouped** consistently
-- Prints a **master hash** for the table section (handy to see if anything changed)
-- Lists `*.md` files in the script directory (`~/.openclaw/personalities/`) and shows their hashes:
-  - Files whose content hash does **not** appear in any workspace are shown in **red** ("unused")
-  - Prints a master hash for this section too
+- Prints a fixed-width, color-grouped table showing which workspaces have identical file contents.
 
 ## Requirements
 
@@ -28,69 +18,110 @@ This script is useful when you maintain multiple OpenClaw agents (sub-agents) an
 
 ## Usage
 
-Run with defaults (base dir is `~/.openclaw`):
+Default (base dir is `~/.openclaw`):
 
 ```bash
-./compare-personalities.sh
+./compare-personality-files.sh
 ```
 
 Specify a different OpenClaw base directory:
 
 ```bash
-./compare-personalities.sh /path/to/openclaw
+./compare-personality-files.sh /path/to/openclaw
 ```
 
 Show help:
 
 ```bash
-./compare-personalities.sh -h
+./compare-personality-files.sh -h
 ```
 
-### Print a single file from all workspaces (-c)
-
-Cat one of the core files from every workspace and exit.
+### Cat one personality file from all workspaces (-c)
 
 ```bash
-./compare-personalities.sh -c SOUL
-./compare-personalities.sh -c USER
-./compare-personalities.sh -c IDENTITY
-./compare-personalities.sh -c TOOLS
-./compare-personalities.sh -c MEMORY
-./compare-personalities.sh -c AGENTS
+./compare-personality-files.sh -c SOUL
+./compare-personality-files.sh -c USER
+./compare-personality-files.sh -c IDENTITY
+./compare-personality-files.sh -c TOOLS
+./compare-personality-files.sh -c MEMORY
+./compare-personality-files.sh -c AGENTS
 ```
 
 Notes:
 - The `-c` argument is case-insensitive.
 - You may include the `.md` suffix (e.g. `SOUL.md`).
 
-### Print a push command for a personality file (-p / -P)
+### Print a push command (-p / -P)
 
-`-p` / `-P` **does not modify anything**. It prints a copy-paste-safe shell snippet that would copy a file into all agent workspaces.
+`-p` / `-P` **does not change anything**. It prints a copy-paste-safe shell snippet that would copy a file into all agent workspaces.
 
 Supported inputs:
-- `SOUL.md`, `SOUL-all.md`, `SOUL-*.md`   -> pushes as `SOUL.md` (includes main `workspace/`)
-- `USER.md`, `USER-all.md`, `USER-*.md`   -> pushes as `USER.md` (includes main `workspace/`)
+- `SOUL.md`, `SOUL-all.md`, `SOUL-*.md` -> pushes as `SOUL.md` (includes main `workspace/`)
+- `USER.md`, `USER-all.md`, `USER-*.md` -> pushes as `USER.md` (includes main `workspace/`)
 - `AGENTS.md`, `AGENTS-all.md`, `AGENTS-*.md` -> pushes as `AGENTS.md` (includes main `workspace/`)
 
 Example:
 
 ```bash
-./compare-personalities.sh -p ./SOUL-all.md
-# then run the printed command if it looks correct
+./compare-personality-files.sh -p ./SOUL-all.md
+# review the printed snippet, then run it if it looks correct
 ```
 
-## Output interpretation
+## Detailed output description
 
-- Same hash (same color) across workspaces usually means the file contents are identical.
-- `[s]` prefix indicates the file is a symlink; content might still be identical, but it is linked.
-- `MISSING` means the file does not exist in that workspace.
-- Master hashes are quick checksums for the whole section; if they change, something in the section changed.
+### Table rows (files compared)
 
-## Notes / gotchas
+The script compares these core files (one row each):
 
-- The help text inside the script currently says `compare-personality.sh` (singular), but the file is `compare-personalities.sh` (plural). Use the actual filename you have on disk.
-- Color output uses ANSI escape codes, best viewed in a real terminal.
+- `IDENTITY.md`
+- `TOOLS.md`
+- `MEMORY.md`
+- `SOUL.md`
+- `USER.md`
+- `AGENTS.md`
+
+Each cell shows:
+
+- the **last 8 characters of md5(file contents)**, or
+- `MISSING` if the file does not exist in that workspace.
+
+Hashes that appear in multiple places are grouped with the same ANSI color to make matches obvious.
+
+### Master hashes
+
+The script prints:
+
+- `master hash: <...>` for the workspace comparison table
+- `master hash: <...>` for the local `personality-files/*.md` listing
+
+These are quick checksums so you can detect any change between runs.
+
+### Symlinks
+
+If a workspace file is a symlink, the table cell is prefixed with `[s]`.
+
+Important note: in practice, OpenClaw **ignores symlinks for some personality files**, so symlinks are not a reliable way to share personality files between workspaces. Prefer copying the real files (for example by using the printed `-p/-P` push snippet) and avoid symlinks.
 
 ## License
 
-Add a license file if you plan to publish this publicly.
+MIT License
+
+Copyright (c) 2026 CDNsun
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
