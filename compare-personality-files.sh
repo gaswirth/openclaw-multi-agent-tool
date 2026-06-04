@@ -40,12 +40,13 @@ Options:
   -h, --help            Show this help
   -c <name>             Cat <name> from all workspaces and exit.
                         name: IDENTITY|TOOLS|MEMORY|SOUL|USER|AGENTS (optionally with .md)
+  -s, --subagents-only    With -p/-P, exclude the main agent (workspace/) from the push.
   -p <file>             Print a command that pushes <file> into agent workspaces (printed-only).
   -P <file>             Alias for -p.
                         Supports:
-                          - SOUL.md   | SOUL-all.md   | SOUL-*.md    -> SOUL.md   (pushes to ALL agents, incl. workspace/)
-                          - AGENTS.md | AGENTS-all.md | AGENTS-*.md  -> AGENTS.md (pushes to ALL agents, incl. workspace/)
-                          - USER.md   | USER-all.md   | USER-*.md    -> USER.md   (pushes to ALL agents, incl. workspace/)
+                          - SOUL.md   | SOUL-all.md   | SOUL-*.md    -> SOUL.md   (pushes to ALL agents by default, use -s to exclude main)
+                          - AGENTS.md | AGENTS-all.md | AGENTS-*.md  -> AGENTS.md (pushes to ALL agents by default, use -s to exclude main)
+                          - USER.md   | USER-all.md   | USER-*.md    -> USER.md   (pushes to ALL agents by default, use -s to exclude main)
                         Does not perform the push.
 
 Args:
@@ -55,6 +56,7 @@ EOF
 
 PUSH_FILE=""
 CAT_NAME=""
+PUSH_SUBNLY=0
 
 # Parse args
 while (( $# )); do
@@ -64,6 +66,10 @@ while (( $# )); do
       shift
       [[ $# -gt 0 ]] || { echo "-c requires a name argument" >&2; exit 2; }
       CAT_NAME="$1"
+      shift
+      ;;
+    -s|--subagents-only)
+      PUSH_SUBNLY=1
       shift
       ;;
     -p|-P)
@@ -134,19 +140,19 @@ fi
 if [[ -n "$PUSH_FILE" ]]; then
   bn="$(basename -- "$PUSH_FILE")"
   case "$bn" in
-    # SOUL.md is shared across all agents
+    # SOUL.md is shared across all agents (use -s to exclude main)
     SOUL.md|SOUL-all.md|SOUL-*.md)
-      print_push_cmd "$PUSH_FILE" "SOUL.md" 1
+      print_push_cmd "$PUSH_FILE" "SOUL.md" $((1 - PUSH_SUBNLY))
       exit 0
       ;;
-    # AGENTS.md is shared across all agents
+    # AGENTS.md is shared across all agents (use -s to exclude main)
     AGENTS.md|AGENTS-all.md|AGENTS-*.md)
-      print_push_cmd "$PUSH_FILE" "AGENTS.md" 1
+      print_push_cmd "$PUSH_FILE" "AGENTS.md" $((1 - PUSH_SUBNLY))
       exit 0
       ;;
-    # USER.md should also be pushed to all agents (incl. main) for consistency
+    # USER.md should also be pushed to all agents (use -s to exclude main)
     USER.md|USER-all.md|USER-*.md)
-      print_push_cmd "$PUSH_FILE" "USER.md" 1
+      print_push_cmd "$PUSH_FILE" "USER.md" $((1 - PUSH_SUBNLY))
       exit 0
       ;;
     *)
