@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-BASE_DIR="$HOME/.openclaw"
+BASE_DIR="/mnt/rawrfiles/.openclaw"
 
 print_push_cmd() {
   # print_push_cmd <local_file> <target_name> <include_main:0|1>
@@ -49,7 +49,7 @@ Options:
                         Does not perform the push.
 
 Args:
-  base_dir              OpenClaw base directory (default: $HOME/.openclaw)
+  base_dir              OpenClaw base directory (default: /mnt/rawrfiles/.openclaw)
 EOF
 }
 
@@ -224,7 +224,6 @@ print_cell() {
 # Collect hashes/texts for all workspace files first (so we can color consistently)
 declare -A CELL_HASH=()    # key: "<file>|<ws>" => hash (or MISSING)
 declare -A CELL_TEXT=()    # key: "<file>|<ws>" => displayed text
-declare -A CELL_ISLINK=()  # key: "<file>|<ws>" => 1 if symlink else 0
 
 declare -A GLOBAL_COUNT=()  # hash => count across whole table
 
@@ -252,7 +251,7 @@ for f in "${FILES[@]}"; do
     k="$(a_key "$f" "$ws")"
     CELL_HASH["$k"]="$h"
     CELL_TEXT["$k"]="$t"
-    CELL_ISLINK["$k"]="$islink"
+    # CELL_ISLINK["$k"]="$islink"
 
     if [[ "$h" != "MISSING" ]]; then
       ((GLOBAL_COUNT["$h"]++)) || true
@@ -336,7 +335,6 @@ done
 (( PF_W < 16 )) && PF_W=16
 
 declare -A P_HASH=()       # personality file => hash
-declare -A P_TARGET=()     # personality file => target workspace filename (SOUL.md, USER.md, ...)
 
 target_for_pf() {
   local pf="$1"
@@ -355,7 +353,6 @@ for pf in "${PFILES[@]}"; do
   p="$SCRIPT_DIR/$pf"
   h="$(md5_last8 "$p")"
   P_HASH["$pf"]="$h"
-  P_TARGET["$pf"]="$(target_for_pf "$pf")"
 
   used=0
   if [[ -n "${GLOBAL_COUNT[$h]:-}" ]]; then

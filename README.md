@@ -1,5 +1,7 @@
 # compare-personality-files.sh
 
+_Forked from https://github.com/CDNsun/openclaw-multi-agent-tool_
+
 Compare the **contents** of OpenClaw personality files across all local agent workspaces.
 
 This is a fast way to verify that your main workspace and sub-agent workspaces are consistent (or intentionally different) without manually opening files.
